@@ -669,7 +669,18 @@ int AttachGalley(OBJECT hd, OBJECT *inners, OBJECT *suspend_pt)
 
 	    /* if forcing galley doesn't fit, try scaling first component */
 	    scaled = FALSE;
-	    if( force_gall(hd) && size(y, dim) > 0 )
+	    if( force_gall(hd) && size(y, dim) > 0 && dim == ROWM &&
+		BackEnd->code == PLAINTEXT )
+	    { char num1[20], num2[20];
+
+	      /* plain text cannot scale, so let it overflow rather than stall */
+	      sprintf(num1, "%.1fc", (float) size(y, dim) / CM);
+	      sprintf(num2, "%.1fc", (float) bfc(c) / CM);
+	      Error(19, 16, "%s object too high for %s space; page will overflow",
+		WARN, &fpos(y), num1, num2);
+	      scaled = TRUE;
+	    }
+	    else if( force_gall(hd) && size(y, dim) > 0 )
 	    { int scale_factor;
 	      scale_factor = ScaleToConstraint(back(y,dim), fwd(y,dim), &c);
 	      if( scale_factor > 0.5 * SF )
@@ -778,7 +789,18 @@ int AttachGalley(OBJECT hd, OBJECT *inners, OBJECT *suspend_pt)
 
 	    /* if forcing galley doesn't fit, try scaling z */
 	    scaled = FALSE;
-	    if( force_gall(hd) && size(z, dim) > 0 && limiter(hd) != why )
+	    if( force_gall(hd) && size(z, dim) > 0 && limiter(hd) != why &&
+		dim == ROWM && BackEnd->code == PLAINTEXT )
+	    { char num1[20], num2[20];
+
+	      /* plain text cannot scale, so let it overflow rather than stall */
+	      sprintf(num1, "%.1fc", (float) size(z, dim) / CM);
+	      sprintf(num2, "%.1fc", (float) bfc(c) / CM);
+	      Error(19, 17, "%s object too high for %s space; page will overflow",
+		WARN, &fpos(y), num1, num2);
+	      scaled = TRUE;
+	    }
+	    else if( force_gall(hd) && size(z, dim) > 0 && limiter(hd) != why )
 	    { int scale_factor;
 	      scale_factor = ScaleToConstraint(back(z,dim), fwd(z,dim), &c);
 	      if( scale_factor > 0.5 * SF )

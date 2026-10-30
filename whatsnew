@@ -730,4 +730,8 @@ Changes and new features introduced in Version 3.43.4 [Apr 2026]
 
    Accept --help and --version by basile@starynkevitch.net
 
+Changes and new features introduced in Version 3.43.5 [Oct 2026]
+
+   Plain text output now splits long tables across pages instead of stopping.
+
    William Bader
