@@ -5188,7 +5188,7 @@ int main(int argc, char *argv[])
 	}
 
 	/* initialize file position */
-	strcpy(file_name, infilename);
+	snprintf(file_name, sizeof(file_name), "%s", infilename);
 	line_num = 1;
 	line_pos = 0;
 	break;
@@ -5501,7 +5501,7 @@ int main(int argc, char *argv[])
 	  ErrorHeader(), file_names[i]);
 	continue;
       }
-      strcpy(file_name, file_names[i]);
+      snprintf(file_name, sizeof(file_name), "%s", file_names[i]);
 
       /* print @NP if not first, and header if required */
       if( i > 0 )

@@ -404,7 +404,7 @@ static void ReadCompositeMetrics(OBJECT face, OBJECT Extrafilename,
   FILE_NUM extra_fnum, int *lnum, unsigned short composite[],
   COMPOSITE cmp[], int *cmptop, FILE *fp)
 { int status;
-  FULL_CHAR buff[MAX_BUFF], composite_name[100], name[100];
+  FULL_CHAR buff[MAX_BUFF], composite_name[MAX_BUFF], name[MAX_BUFF];
   int composite_num, x_offset, y_offset, i, count;
   FULL_CHAR composite_code, code;
 
@@ -891,7 +891,7 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	else if( BackEnd->uses_font_metrics && Kern &&
 	  StringEqual(command, AsciiToFull("StartKernPairs")) )
 	{ FULL_CHAR ch1, ch2, last_ch1;
-	  FULL_CHAR name1[30], name2[30];
+	  FULL_CHAR name1[MAX_BUFF], name2[MAX_BUFF];
 	  int kc_top, ks_top, pos, num_pairs, ksize;  float fl_ksize;
 
 	  if( sscanf( (char *) buff, "StartKernPairs %d", &num_pairs) != 1 )
@@ -907,6 +907,9 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
 	    num_pairs * sizeof(FULL_LENGTH)));
 	  ks = (FULL_LENGTH *) malloc(num_pairs * sizeof(FULL_LENGTH));
+	  if( kc == NULL || kv == NULL || ks == NULL )
+	    Error(37, 25, "run out of memory while reading font file %s",
+	      FATAL, &fpos(err), FileName(fnum));
 	  last_ch1 = '\0';
 	  while( ReadOneLine(fp, buff, MAX_BUFF) != 0 &&
 	    !StringBeginsWith(buff, AsciiToFull("EndKernPairs")) )

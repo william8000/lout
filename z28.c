@@ -187,7 +187,7 @@ POINTER Error(int set_num, int msg_num, char *str, int etype, FILE_POS *pos, ...
   va_list ap;
   char val[MAX_BUFF];
   va_start(ap, pos);
-  vsprintf(val, condcatgets(MsgCat, set_num, msg_num, str), ap);
+  vsnprintf(val, sizeof(val), condcatgets(MsgCat, set_num, msg_num, str), ap);
   if( fp == NULL )  fp = stderr;
   switch( etype )
   {

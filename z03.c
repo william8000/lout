@@ -701,7 +701,10 @@ BOOLEAN *used_source_suffix)
 
     /* set buff to the full path name */
     if( StringLength(string(y)) == 0 )
-    { StringCopy(buff, str);
+    { if( StringLength(str) >= MAX_BUFF )
+	Error(3, 6, "file name %s%s is too long",
+	  FATAL, &fpos(y), str, STR_EMPTY);
+      StringCopy(buff, str);
     }
     else
     { if( StringLength(string(y)) + StringLength(STR_DIR) +

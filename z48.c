@@ -3694,8 +3694,9 @@ void PDFFile_Cleanup(FILE* in_fp)
     if (entry->m_target == NULL)
     {
       t_tempbuf str;
-      strcpy(str, "PDFFile_Cleanup: unresolved link annotation named ");
-      strcat(str, (char*) entry->m_name);
+      snprintf(str, sizeof(str),
+        "PDFFile_Cleanup: unresolved link annotation named %s",
+        (char*) entry->m_name);
       Error(48, 40, "%s", WARN, no_fpos, str);
     }
 

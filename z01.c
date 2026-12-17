@@ -972,7 +972,7 @@ int main(int argc, char *argv[])
   { Error(1, 6, "unable to initialize locale", WARN, no_fpos);
     loc = "C";
   }
-  sprintf(catname, "%s/%s/%s/LC_MESSAGES/errors.%s",
+  snprintf(catname, sizeof(catname), "%s/%s/%s/LC_MESSAGES/errors.%s",
     lib, LOCALE_DIR, loc, loc);
   MsgCat = catopen(catname, 0);
 #endif

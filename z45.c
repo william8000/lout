@@ -255,6 +255,9 @@ LINE *ReadLines(FILE *fp, FULL_CHAR *fname, FULL_CHAR *first_line, int *len)
   /* initialize the lines buffer to be the first line  */
   lines_length = LINES_GUESS;
   lines = malloc(lines_length * sizeof(LINE *));
+  if( lines == NULL )
+    Error(45, 1, "run out of memory when reading index file %s",
+      FATAL, no_fpos, fname);
   lines_top = &lines[lines_length];
   lp = lines;
 
@@ -262,6 +265,9 @@ LINE *ReadLines(FILE *fp, FULL_CHAR *fname, FULL_CHAR *first_line, int *len)
   if( first_line != (FULL_CHAR *) null )
   {
     *lp = malloc((StringLength(first_line) + 1) * sizeof(char));
+    if( *lp == NULL )
+      Error(45, 1, "run out of memory when reading index file %s",
+        FATAL, no_fpos, fname);
     StringCopy( (char *) *lp, first_line);
     lp++;
   }
