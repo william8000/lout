@@ -37,6 +37,8 @@
 #define	NO_FONT		  0	/* the not-a-font font number                */
 #define SZ_DFT	       1000	/* default lout size is 50p                  */
 #define	INIT_FINFO_SIZE	100	/* initial number of sized fonts set aside   */
+#define MAX_KERN_PAIRS	32000	/* max StartKernPairs; kt[] is unsigned short */
+#define KC_SIZE(n)	(2 * (n) + 2)	/* entries in kern_chars[], kern_value[] */
 
 /*****************************************************************************/
 /*                                                                           */
@@ -894,16 +896,17 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	  FULL_CHAR name1[MAX_BUFF], name2[MAX_BUFF];
 	  int kc_top, ks_top, pos, num_pairs, ksize;  float fl_ksize;
 
-	  if( sscanf( (char *) buff, "StartKernPairs %d", &num_pairs) != 1 )
+	  if( sscanf( (char *) buff, "StartKernPairs %d", &num_pairs) != 1 ||
+	      num_pairs <= 0 || num_pairs > MAX_KERN_PAIRS )
 	    Error(37, 33, "syntax error on StartKernPairs line in font file %s (line %d)",
 	      FATAL, &fpos(AFMfilename), FileName(fnum), lnum);
 	  kc_top = 1;  ks_top = 1;
 	  ifdebug(DMA, D,
-	    DebugRegisterUsage(MEM_FONTS, 0, 2*num_pairs * sizeof(FULL_CHAR)));
-	  kc = (FULL_CHAR *) malloc(2 * num_pairs * sizeof(FULL_CHAR));
+	    DebugRegisterUsage(MEM_FONTS, 0, KC_SIZE(num_pairs) * sizeof(FULL_CHAR)));
+	  kc = (FULL_CHAR *) malloc(KC_SIZE(num_pairs) * sizeof(FULL_CHAR));
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
-	    2 * num_pairs * sizeof(unsigned char)));
-	  kv = (unsigned char *) malloc(2 * num_pairs * sizeof(unsigned char));
+	    KC_SIZE(num_pairs) * sizeof(unsigned char)));
+	  kv = (unsigned char *) malloc(KC_SIZE(num_pairs) * sizeof(unsigned char));
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
 	    num_pairs * sizeof(FULL_LENGTH)));
 	  ks = (FULL_LENGTH *) malloc(num_pairs * sizeof(FULL_LENGTH));
@@ -946,6 +949,11 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 		continue;
 	      }
 	      last_ch1 = ch1;
+
+	      /* each pair may add up to two entries to kc[] and kv[] */
+	      if( kc_top + 2 > KC_SIZE(num_pairs) )
+		Error(37, 36, "too many kerning pairs in font file %s (line %d)",
+		  FATAL, &fpos(AFMfilename), FileName(fnum), lnum);
 
 	      /* if ch1 never seen before, make new entry in kt[] and kc[] */
 	      if( kt[ch1] == 0 )
