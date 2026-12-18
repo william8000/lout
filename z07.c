@@ -116,9 +116,9 @@ static void DisposeSplitObject(OBJECT x)
 /*****************************************************************************/
 
 int DisposeObject(OBJECT x)
-{ debug2(DOS,DDD,"[DisposeObject( %ld ), type = %s, x =", (long) x, Image(type(x)));
+{ if ( x == NULL ) return 0;
+  debug2(DOS,DDD,"[DisposeObject( %ld ), type = %s, x =", (long) x, Image(type(x)));
   ifdebug(DOS, DDD, DebugObject(x));
-  if ( x == NULL ) return 0;
   assert( Up(x) == x, "DisposeObject: x has a parent!" );
   if( type(x) == SPLIT )
     DisposeSplitObject(x);
