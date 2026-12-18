@@ -208,9 +208,16 @@ OBJECT MakeWordThree(FULL_CHAR *s1, FULL_CHAR *s2, FULL_CHAR *s3)
 /*                                                                           */
 /*****************************************************************************/
 
+#ifdef CLOSURE_STATS
+long CopyObjectCount = 0;
+#endif
+
 OBJECT CopyObject(OBJECT x, FILE_POS *pos)
 { OBJECT y, link, res, tmp;
 
+#ifdef CLOSURE_STATS
+  CopyObjectCount++;
+#endif
   debug2(DOS, DDD, "[ CopyObject(%s, %s)", EchoObject(x), EchoFilePos(pos));
   switch( type(x) )
   {

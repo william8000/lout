@@ -155,6 +155,48 @@ OBJECT DetachEnv(OBJECT x)
 /*                                                                           */
 /*****************************************************************************/
 
+#ifdef CLOSURE_STATS
+/* Per-symbol count of body nodes copied by ClosureExpand, printed by run(). */
+#define CS_SIZE 16384
+struct cs_entry { OBJECT sym; long calls, nodes; };
+static struct cs_entry cs_tab[CS_SIZE];
+static int cs_used = 0;
+
+static void ClosureStatsAdd(OBJECT sym, long nodes)
+{ size_t i = ((size_t) sym >> 4) % CS_SIZE;
+  while( cs_tab[i].sym != nilobj && cs_tab[i].sym != sym )
+    i = (i + 1) % CS_SIZE;
+  if( cs_tab[i].sym == nilobj )
+  { if( cs_used == CS_SIZE - 1 )  return;
+    cs_tab[i].sym = sym;  cs_used++;
+  }
+  cs_tab[i].calls++;
+  cs_tab[i].nodes += nodes;
+}
+
+static int ClosureStatsCmp(const void *a, const void *b)
+{ long na = ((const struct cs_entry *) a)->nodes;
+  long nb = ((const struct cs_entry *) b)->nodes;
+  return na < nb ? 1 : na > nb ? -1 : 0;
+}
+
+void ClosureStatsPrint(void)
+{ int i;  long total = 0;
+  qsort(cs_tab, CS_SIZE, sizeof(cs_tab[0]), ClosureStatsCmp);
+  for( i = 0;  i < cs_used;  i++ )  total += cs_tab[i].nodes;
+  fprintf(stderr, "ClosureExpand body copies: %ld of %ld CopyObject nodes\n",
+    total, CopyObjectCount);
+  fprintf(stderr, "%12s %6s %10s %8s  %s\n", "nodes", "%", "calls", "avg", "symbol");
+  for( i = 0;  i < cs_used;  i++ )
+    fprintf(stderr, "%12ld %6.2f %10ld %8.1f  %s\n", cs_tab[i].nodes,
+      total ? 100.0 * cs_tab[i].nodes / total : 0.0, cs_tab[i].calls,
+      (double) cs_tab[i].nodes / cs_tab[i].calls,
+      (char *) FullSymName(cs_tab[i].sym, STR_EMPTY));
+  memset(cs_tab, 0, sizeof(cs_tab));
+  cs_used = 0;  CopyObjectCount = 0;
+}
+#endif
+
 OBJECT ClosureExpand(OBJECT x, OBJECT env, BOOLEAN crs_wanted,
 OBJECT *crs, OBJECT *res_env)
 { OBJECT link, y, res, prnt_env, par, prnt;
@@ -236,7 +278,15 @@ OBJECT *crs, OBJECT *res_env)
   { if( sym_body(actual(x)) == nilobj )
       res = MakeWord(WORD, STR_NOCROSS, &fpos(x));
     else
+    {
+#ifdef CLOSURE_STATS
+      long before = CopyObjectCount;
+#endif
       res = CopyObject(sym_body(actual(x)), &fpos(x));
+#ifdef CLOSURE_STATS
+      ClosureStatsAdd(actual(x), CopyObjectCount - before);
+#endif
+    }
     ReplaceNode(res, x);  AttachEnv(env, x);
     debug0(DCR, DDD, "  calling SetEnv from ClosureExpand (c)");
     *res_env = SetEnv(x, nilobj);

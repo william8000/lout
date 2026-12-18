@@ -3357,6 +3357,9 @@ extern	OBJECT	  MakeWordTwo(unsigned typ, FULL_CHAR *str1, FULL_CHAR *str2,
 		    FILE_POS *pos);
 extern	OBJECT	  MakeWordThree(FULL_CHAR *s1, FULL_CHAR *s2, FULL_CHAR *s3);
 extern	OBJECT	  CopyObject(OBJECT x, FILE_POS *pos);
+#ifdef CLOSURE_STATS
+extern	long	  CopyObjectCount;
+#endif
 extern	OBJECT	  InsertObject(OBJECT x, OBJECT *ins, STYLE *style);
 extern	OBJECT	  Meld(OBJECT x, OBJECT y);
 extern	BOOLEAN	  EqualManifested(OBJECT x, OBJECT y);
@@ -3377,6 +3380,9 @@ extern	OBJECT	  DetachEnv(OBJECT x);
 extern	OBJECT	  ClosureExpand(OBJECT x, OBJECT env, BOOLEAN crs_wanted,
 		    OBJECT *crs, OBJECT *res_env);
 extern	OBJECT	  ParameterCheck(OBJECT x, OBJECT env);
+#ifdef CLOSURE_STATS
+extern	void	  ClosureStatsPrint(void);
+#endif
 
 /*****  z10.c	  Cross References	**************************************/
 extern	void	  CrossInitModule(void);

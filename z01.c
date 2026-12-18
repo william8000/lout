@@ -939,6 +939,10 @@ static void run(int argc, char *argv[], int run_num, int *runs_to_do,
   /* check for unbalanced error blocks */
   CheckErrorBlocks();
 
+#ifdef CLOSURE_STATS
+  ClosureStatsPrint();
+#endif
+
   /* wrapup */
   ifdebug(DST, D, CheckSymSpread() );
   ifdebug(ANY, D, DeleteEverySym() );

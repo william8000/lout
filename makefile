@@ -273,6 +273,7 @@ TRACING =
 
 #DEBUGGING = 1
 #TRACING = -g
+#TRACING = -g -fno-omit-frame-pointer
 #TRACING = -g -fno-omit-frame-pointer -fsanitize=undefined
 #TRACING = -g -fno-omit-frame-pointer -fsanitize=address -fsanitize-recover
 
