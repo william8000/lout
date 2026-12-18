@@ -249,7 +249,7 @@ static void run(int argc, char *argv[], int run_num, int *runs_to_do,
   int source_file_count;		/* number of source files in command */
   FULL_CHAR *cross_db;			/* name of cross reference database  */
   FULL_CHAR *outfile;			/* name of output file               */
-  FILE *out_fp;
+  FILE *out_fp = (FILE *) NULL;
   long MemCheckLong;
   FULL_CHAR oname[MAX_BUFF], oval[MAX_BUFF], buff[MAX_BUFF], *p;
   int bp, runcount;  OBJECT z;
@@ -918,6 +918,14 @@ static void run(int argc, char *argv[], int run_num, int *runs_to_do,
   /* close various modules */
   BackEnd->PrintAfterLastPage();
   BackEnd->LinkCheck();
+
+  /* flush now: LeakSanitizer can exit without letting exit() flush the output */
+  if( run_num == *runs_to_do )
+  { if( out_fp == stdout )
+      fflush(out_fp);
+    else if( out_fp != NULL )
+      fclose(out_fp);
+  }
   CrossClose();
   CloseFiles();
 
