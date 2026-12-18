@@ -741,4 +741,11 @@ Changes and new features introduced in Version 3.43.6 [Dec 2026]
    LOUTLIB paths.  Check for malloc failures when reading kern pairs and
    index files.
 
+Changes and new features introduced in Version 3.43.7 [Dec 2026]
+
+   Apply Matěj Cepl's fix for a heap overflow when a font file has more
+     kerning pairs than its StartKernPairs count.
+   Apply Matěj Cepl's change to check for a null object in DisposeObject()
+     before the debug output uses it.
+
    William Bader
