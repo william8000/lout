@@ -286,7 +286,6 @@ OBJECT CopyObject(OBJECT x, FILE_POS *pos)
     case BACKGROUND:
     case RAW_VERBATIM:
     case VERBATIM:
-    case CASE:
     case YIELD:
     case BACKEND:
     case XCHAR:
@@ -337,6 +336,24 @@ OBJECT CopyObject(OBJECT x, FILE_POS *pos)
       {	Child(y, link)
           ;
 	tmp = CopyObject(y, pos);
+	Link(res, tmp);
+      }
+      break;
+
+
+    case CASE:
+
+      /* share the @Yield list; ManifestCase copies only the chosen branch */
+      New(res, CASE);
+      back(res, COLM) = back(res, ROWM) = fwd(res, COLM) = fwd(res, ROWM) = 0;
+      for( link = Down(x);  link != x;  link = NextDown(link) )
+      {	Child(y, link)
+          ;
+	if( pos != no_fpos && link != Down(x) && link == LastDown(x) &&
+	    type(y) == ACAT )
+	  tmp = y;
+	else
+	  tmp = CopyObject(y, pos);
 	Link(res, tmp);
       }
       break;

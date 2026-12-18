@@ -467,7 +467,8 @@ static OBJECT ManifestCase(OBJECT x, OBJECT env, STYLE *style, OBJECT bthr[2],
 OBJECT fthr[2], OBJECT *target,  OBJECT *crs, BOOLEAN ok, BOOLEAN need_expand,
 OBJECT *enclose, BOOLEAN fcr)
 { OBJECT y, tag, ylink, yield, ytag, zlink;
-  OBJECT res, z, firsttag, firstres = nilobj;
+  OBJECT res, z, firsttag, firstres = nilobj, tl = nilobj;
+  BOOLEAN shared;
 
   /* make sure left parameter (the tag) is in order */
   debug0(DOM, DD, "  manifesting CASE now");
@@ -496,6 +497,11 @@ OBJECT *enclose, BOOLEAN fcr)
     return x;
   }
 
+  /* y is shared with the symbol body (see CopyObject), so manifest copies */
+  /* of its tags, kept in tl, and do not change y                          */
+  shared = (Up(y) != LastUp(y));
+  if( shared )  New(tl, ACAT);
+
   /* hunt through right parameter for res, the selected case */
   res = nilobj;  firsttag = nilobj;
   for( ylink = Down(y);  ylink != y && res == nilobj;  ylink = NextDown(ylink) )
@@ -508,6 +514,10 @@ OBJECT *enclose, BOOLEAN fcr)
     }
     Child(ytag, Down(yield))
       ;
+    if( shared )
+    { New(z, YIELD);  Link(tl, z);
+      ytag = CopyObject(ytag, &fpos(x));  Link(z, ytag);
+    }
     ytag = Manifest(ytag, env, style, nbt, nft, &ntarget, crs, FALSE, FALSE,
       &nenclose, fcr);
     ytag = ReplaceWithTidy(ytag, ACAT_TIDY);
@@ -562,16 +572,20 @@ OBJECT *enclose, BOOLEAN fcr)
     { Error(8, 12, "%s deleted (choice %s unknown)",
 	WARN, &fpos(tag), KW_CASE, string(tag));
       y = MakeWord(WORD, STR_EMPTY, &fpos(x));
-      ReplaceNode(y, x);  DisposeObject(x);
+      ReplaceNode(y, x);  DisposeObject(x);  DisposeObject(tl);
       x = Manifest(y, env, style, bthr, fthr, target, crs, ok, FALSE, enclose, fcr);
       return x;
     }
   }
 
   /* now manifest the result and replace x with it */
-  DeleteLink(Up(res));
+  if( shared )
+    res = CopyObject(res, &fpos(x));
+  else
+    DeleteLink(Up(res));
   ReplaceNode(res, x);
   DisposeObject(x);
+  DisposeObject(tl);
   x = Manifest(res, env, style, bthr, fthr, target, crs, ok, FALSE, enclose, fcr);
   return x;
 } /* ManifestCase */
