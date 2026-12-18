@@ -2057,7 +2057,7 @@ typedef struct font_rec {
   FULL_LENGTH		underline_thick;	/* thickness of underline    */
   unsigned short	*kern_table;		/* first kerning chars       */
   FULL_CHAR		*kern_chars;		/* second kerning chars      */
-  unsigned char		*kern_value;		/* points into kern_lengths  */
+  unsigned short	*kern_value;		/* points into kern_lengths  */
   FULL_LENGTH		*kern_sizes;		/* sizes of kernings         */
 } FONT_INFO;
 

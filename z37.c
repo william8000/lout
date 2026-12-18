@@ -70,7 +70,7 @@
 /*    FULL_LENGTH	underline_thick;           thickness of underline    */
 /*    unsigned short	*kern_table;		   first kerning chars       */
 /*    FULL_CHAR		*kern_chars;		   second kerning chars      */
-/*    unsigned char	*kern_value;		   points into kern_lengths  */
+/*    unsigned short	*kern_value;		   points into kern_lengths  */
 /*    FULL_LENGTH	*kern_sizes;		   sizes of kernings         */
 /*    FULL_LENGTH	bbox_lly;		   lly of font bbox          */
 /*    FULL_LENGTH	bbox_ury;		   ury of font bbox          */
@@ -255,7 +255,7 @@ static void DebugKernTable(FONT_NUM fnum)
 { int i, j;
   unsigned short *kt = finfo[fnum].kern_table;
   FULL_CHAR      *kc = finfo[fnum].kern_chars;
-  unsigned char  *kv = finfo[fnum].kern_value;
+  unsigned short *kv = finfo[fnum].kern_value;
   FULL_LENGTH    *ks = finfo[fnum].kern_sizes;
   debug1(DFT, DD, "DebugKernTable(%d)", fnum);
   for( i = 0;  i < MAX_CHARS;  i++ )
@@ -503,7 +503,7 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
   FILE_NUM fnum, extra_fnum;  FILE *fp, *extra_fp;
   struct metrics *fnt;
   FULL_CHAR *lig;  unsigned short *composite;  COMPOSITE *cmp;
-  unsigned short *kt;  FULL_CHAR *kc;  unsigned char *kv;  FULL_LENGTH *ks;
+  unsigned short *kt;  FULL_CHAR *kc;  unsigned short *kv;  FULL_LENGTH *ks;
   FULL_LENGTH bbox_llx, bbox_lly, bbox_urx, bbox_ury;
   debug2(DFT, D, "FontRead(%s, %s)", family_name, face_name);
 
@@ -784,7 +784,7 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
   xhfound = upfound = utfound = FALSE;
   xheight2 = under_thick = under_pos = 0;
   kc = (FULL_CHAR *) NULL;
-  kv = (unsigned char *) NULL;
+  kv = (unsigned short *) NULL;
   ks = (FULL_LENGTH *) NULL;
   font_name_found = font_bbox_found = FALSE;  lnum = 1;
   bbox_llx = bbox_lly = bbox_urx = bbox_ury = 0;
@@ -905,8 +905,8 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	    DebugRegisterUsage(MEM_FONTS, 0, KC_SIZE(num_pairs) * sizeof(FULL_CHAR)));
 	  kc = (FULL_CHAR *) malloc(KC_SIZE(num_pairs) * sizeof(FULL_CHAR));
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
-	    KC_SIZE(num_pairs) * sizeof(unsigned char)));
-	  kv = (unsigned char *) malloc(KC_SIZE(num_pairs) * sizeof(unsigned char));
+	    KC_SIZE(num_pairs) * sizeof(unsigned short)));
+	  kv = (unsigned short *) malloc(KC_SIZE(num_pairs) * sizeof(unsigned short));
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
 	    num_pairs * sizeof(FULL_LENGTH)));
 	  ks = (FULL_LENGTH *) malloc(num_pairs * sizeof(FULL_LENGTH));
