@@ -748,5 +748,6 @@ Changes and new features introduced in Version 3.43.7 [Dec 2026]
    Apply Matěj Cepl's change to check for a null object in DisposeObject()
      before the debug output uses it.
    Fix wrong kerning for fonts with more than 255 distinct kerning values.
+   Accept fonts in which every kerning pair has a different value.
 
    William Bader

@@ -908,8 +908,9 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	    KC_SIZE(num_pairs) * sizeof(unsigned short)));
 	  kv = (unsigned short *) malloc(KC_SIZE(num_pairs) * sizeof(unsigned short));
 	  ifdebug(DMA, D, DebugRegisterUsage(MEM_FONTS, 0,
-	    num_pairs * sizeof(FULL_LENGTH)));
-	  ks = (FULL_LENGTH *) malloc(num_pairs * sizeof(FULL_LENGTH));
+	    (num_pairs + 1) * sizeof(FULL_LENGTH)));
+	  /* ks[0] holds the number of entries, so allow one more */
+	  ks = (FULL_LENGTH *) malloc((num_pairs + 1) * sizeof(FULL_LENGTH));
 	  if( kc == NULL || kv == NULL || ks == NULL )
 	    Error(37, 25, "run out of memory while reading font file %s",
 	      FATAL, &fpos(err), FileName(fnum));
@@ -969,7 +970,7 @@ static OBJECT FontRead(FULL_CHAR *family_name, FULL_CHAR *face_name, OBJECT err)
 	      { if( ks[pos] == ksize )  break;
 	      }
 	      if( pos == ks_top )
-	      { if( ks_top == num_pairs )
+	      { if( ks_top > num_pairs )
 		  Error(37, 36, "too many kerning pairs in font file %s (line %d)",
 		    FATAL, &fpos(AFMfilename), FileName(fnum), lnum);
 		debug2(DFT, DD, "  ks[%d] = %d", pos, ksize);
