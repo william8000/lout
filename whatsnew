@@ -751,5 +751,7 @@ Changes and new features introduced in Version 3.43.7 [Dec 2026]
    Accept fonts in which every kerning pair has a different value.
    Close the output file before exiting so that builds with AddressSanitizer
      do not lose the end of the output.
+   Copy only the selected branch of @Case when expanding a symbol, instead
+     of every branch.  The User's Guide builds about 30% faster.
 
    William Bader
