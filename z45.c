@@ -293,12 +293,13 @@ LINE *ReadLines(FILE *fp, FULL_CHAR *fname, FULL_CHAR *first_line, int *len)
 	  FATAL, no_fpos, fname);
       buff_top = buff + BUFF_SIZE;
       for( p = buff, q = *(lp-1);  q != bp;  *p++ = *q++ );
-      bp = p; *bp = '\0';
-      debug1(DEX, D, "  copied into new buff: %s", buff);
-      *(lp-1) = buff;
+      bp = p;
       if( bp == buff_top )
 	Error(45, 3, "line too long when reading index file %s",
 	  FATAL, no_fpos, fname);
+      *bp = '\0';
+      debug1(DEX, D, "  copied into new buff: %s", buff);
+      *(lp-1) = buff;
     }
 
     /* if newline char, end this line and start the next */

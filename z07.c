@@ -352,6 +352,8 @@ OBJECT CopyObject(OBJECT x, FILE_POS *pos)
 	if( pos != no_fpos && link != Down(x) && link == LastDown(x) &&
 	    type(y) == ACAT )
 	  tmp = y;
+	else if( pos == no_fpos && Up(y) != LastUp(y) )
+	  tmp = CopyObject(y, &fpos(x));  /* a shared y has the wrong fpos */
 	else
 	  tmp = CopyObject(y, pos);
 	Link(res, tmp);
