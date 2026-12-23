@@ -152,9 +152,7 @@ enum {
 
 
 /* basic types */
-#ifdef	USE_MATRICES
 typedef	double			t_matrix[9];
-#endif
 
 typedef	char		t_tempbuf[512];
 typedef	unsigned int	PDF_OBJECT_NUM;
@@ -217,8 +215,7 @@ typedef struct t_font_encoding_entry
 /* for qsave/qrestore [see PDFPage_Push()] */
 struct t_qsave_entry {
   struct t_qsave_entry *m_next_entry;
-  int m_page_h_origin, m_page_v_origin;
-  float m_page_h_scale_factor, m_page_v_scale_factor;
+  t_matrix m_matrix;
 };
 
 typedef struct t_qsave_entry t_qsave_entry, *t_qsave_entry_ptr;
@@ -362,14 +359,12 @@ static unsigned int g_buffer_pos;
 /* valid after a link annotation has been defined */
 static t_source_annot_entry_ptr g_source_annot_list;
 
-#ifdef USE_MATRICES
+/* maps current coords to PDF's default user space; used to place links */
 static t_matrix g_cur_matrix;
+#ifdef USE_MATRICES
 static t_matrix_entry_ptr g_matrix_stack;
 #endif
 
-/* track these values in case they are ever required */
-static float g_page_h_scale_factor, g_page_v_scale_factor;
-static int g_page_h_origin, g_page_v_origin;
 static int g_page_line_width;
 
 /* magic keywords (actually they will appear in Lout documents as "__in", "__cm", etc.) */
@@ -1258,7 +1253,7 @@ static void PDFPage_Begin(FILE* in_fp)
 
 #ifndef USE_MATRICES
     sprintf(str, "%.2f 0 0 %.2f 0 0 cm\n",
-      g_page_h_scale_factor, g_page_v_scale_factor);
+      g_cur_matrix[0], g_cur_matrix[4]);
     PDFPage_WriteStream(in_fp, str);
 #endif
     sprintf(str, "%u w\n", g_page_line_width);
@@ -1404,16 +1399,13 @@ void PDFPage_Write(FILE* in_fp, char* in_str)
 void PDFPage_Push(FILE* in_fp)
 {
 
-  /* push origin coords */
+  /* push current matrix */
   {
     t_qsave_entry_ptr entry = (t_qsave_entry_ptr) malloc(sizeof(t_qsave_entry));
     if (entry == NULL)
       Error(48, 14, "PDFPage_Push: run out of memory", FATAL, no_fpos);
 
-    entry->m_page_h_origin = g_page_h_origin;
-    entry->m_page_v_origin = g_page_v_origin;
-    /* entry->m_page_h_scale_factor = g_page_h_scale_factor; */
-    /* entry->m_page_v_scale_factor = g_page_v_scale_factor; */
+    memcpy(entry->m_matrix, g_cur_matrix, sizeof(t_matrix));
     entry->m_next_entry = g_qsave_stack;
     g_qsave_stack = entry;
   }
@@ -1450,14 +1442,11 @@ void PDFPage_Push(FILE* in_fp)
 void PDFPage_Pop(FILE* in_fp)
 {
 
-  /* pop origin coords */
+  /* pop current matrix */
   {
     t_qsave_entry_ptr entry = g_qsave_stack;
 
-    g_page_h_origin = entry->m_page_h_origin;
-    g_page_v_origin = entry->m_page_v_origin;
-    /* g_page_h_scale_factor = entry->m_page_h_scale_factor; */
-    /* g_page_v_scale_factor = entry->m_page_v_scale_factor; */
+    memcpy(g_cur_matrix, entry->m_matrix, sizeof(t_matrix));
 
     g_qsave_stack = entry->m_next_entry;
 
@@ -1511,10 +1500,10 @@ void PDFFont_Set(FILE* in_fp, FULL_LENGTH in_font_size,
   /* Assert(entry != NULL, no_fpos); */
 #ifdef USE_MATRICES
   sprintf(str, "%s %u Tf\n", entry->m_PDF_font_name,
-    (int) (g_page_v_scale_factor * in_font_size));
+    (int) (g_cur_matrix[4] * in_font_size));
 #else
   sprintf(str, "%s %u Tf\n", entry->m_PDF_font_name, in_font_size);
-  /* g_text_font_size_in_ems = g_page_v_scale_factor * in_font_size; */
+  /* g_text_font_size_in_ems = g_cur_matrix[4] * in_font_size; */
 #endif
 
 #if 1
@@ -1778,8 +1767,6 @@ void PDFText_Close(FILE* in_fp)
 }
 
 
-#ifdef USE_MATRICES
-
 /*****************************************************************************/
 /*                                                                           */
 /*  void PDF_Matrix_XY(double* in_out_x, double* in_out_y)                   */
@@ -1833,7 +1820,6 @@ static void PDF_Matrix_Mul(t_matrix in_left, t_matrix in_right,
 
   memcpy(out_result, result, sizeof(t_matrix));
 }
-#endif
 
 
 /*****************************************************************************/
@@ -1850,20 +1836,16 @@ static void PDF_Matrix_Mul(t_matrix in_left, t_matrix in_right,
 
 void PDFPage_Scale(FILE* in_fp, float in_h_scale_factor, float in_v_scale_factor)
 {
-#ifdef USE_MATRICES
   t_matrix m = { 0, 0, 0, 0, 0, 0, 0, 0, 1 };
-  m[0] = in_h_scale_factor;
-  m[4] = in_v_scale_factor;
-
-  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
-#else
+#ifndef USE_MATRICES
   t_tempbuf str;
 
   sprintf(str, "%.2f 0 0 %.2f 0 0 cm\n", in_h_scale_factor, in_v_scale_factor);
   PDFPage_Write(in_fp, str);
 #endif
-  g_page_h_scale_factor *= in_h_scale_factor;
-  g_page_v_scale_factor *= in_v_scale_factor;
+  m[0] = in_h_scale_factor;
+  m[4] = in_v_scale_factor;
+  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
 }
 
 
@@ -1883,19 +1865,18 @@ void PDFPage_Rotate(FILE* in_fp, float in_angle_in_radians)
 {
   float cos_radians = cos(in_angle_in_radians);
   float sin_radians = sin(in_angle_in_radians);
-#ifdef USE_MATRICES
   t_matrix m = { 0, 0, 0, 0, 0, 0, 0, 0, 1 };
-  m[0] = m[4] = cos_radians;
-  m[1] = sin_radians;
-  m[3] = -sin_radians;
-  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
-#else
+#ifndef USE_MATRICES
   t_tempbuf str;
 
   sprintf(str, "%.2f %.2f %.2f %.2f 0 0 cm\n", cos_radians, sin_radians,
     -sin_radians, cos_radians);
   PDFPage_Write(in_fp, str);
 #endif
+  m[0] = m[4] = cos_radians;
+  m[1] = sin_radians;
+  m[3] = -sin_radians;
+  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
 }
 
 
@@ -1913,19 +1894,16 @@ void PDFPage_Rotate(FILE* in_fp, float in_angle_in_radians)
 
 void PDFPage_Translate(FILE* in_fp, float in_delta_h, float in_delta_v)
 {
-#ifdef USE_MATRICES
   t_matrix m = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
-  m[6] = in_delta_h;
-  m[7] = in_delta_v;
-  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
-#else
+#ifndef USE_MATRICES
   t_tempbuf str;
 
   sprintf(str, "1 0 0 1 %.2f %.2f cm\n", in_delta_h, in_delta_v);
   PDFPage_Write(in_fp, str);
 #endif
-  g_page_h_origin += in_delta_h;
-  g_page_v_origin += in_delta_v;
+  m[6] = in_delta_h;
+  m[7] = in_delta_v;
+  PDF_Matrix_Mul(m, g_cur_matrix, g_cur_matrix);
 }
 
 
@@ -2405,10 +2383,21 @@ static void PDFPage_ProcessLinkKeyword(void)
 
     /* see documentaton for @Graphic for the meaning of the x, y parms */
     /* translate the object's box into PDF's default user space */
-    int ll_x = g_page_h_origin * g_page_h_scale_factor;
-    int ll_y = g_page_v_origin * g_page_v_scale_factor;
-    int ur_x = (g_page_h_origin + g_graphics_vars[k_xsize]) * g_page_h_scale_factor;
-    int ur_y = (g_page_v_origin + g_graphics_vars[k_ysize]) * g_page_v_scale_factor;
+    int ll_x, ll_y, ur_x, ur_y;
+    double x0 = 0, y0 = 0;
+    double x1 = g_graphics_vars[k_xsize], y1 = 0;
+    double x2 = 0, y2 = g_graphics_vars[k_ysize];
+    double x3 = x1, y3 = y2;
+
+    /* use all four corners since the box may be mirrored or rotated */
+    PDF_Matrix_XY(&x0, &y0);
+    PDF_Matrix_XY(&x1, &y1);
+    PDF_Matrix_XY(&x2, &y2);
+    PDF_Matrix_XY(&x3, &y3);
+    ll_x = find_min(find_min(x0, x1), find_min(x2, x3));
+    ll_y = find_min(find_min(y0, y1), find_min(y2, y3));
+    ur_x = find_max(find_max(x0, x1), find_max(x2, x3));
+    ur_y = find_max(find_max(y0, y1), find_max(y2, y3));
 
     /* remove this block later (it produces debugging output): */
 #if 0
@@ -3055,11 +3044,11 @@ void PDFPage_PrintUnderline(FILE* in_fp, int in_x1, int in_x2, int in_y,
 void  PDFPage_Init(FILE* in_fp, float in_scale_factor, int in_line_width)
 {
 
-#ifdef USE_MATRICES
   g_cur_matrix[0] = g_cur_matrix[4] = in_scale_factor;
   g_cur_matrix[1] = g_cur_matrix[2] = g_cur_matrix[3] =
   g_cur_matrix[5] = g_cur_matrix[6] = g_cur_matrix[7] = 0;
   g_cur_matrix[8] = 1;
+#ifdef USE_MATRICES
   g_matrix_stack = NULL;
 #endif
 
@@ -3073,8 +3062,6 @@ void  PDFPage_Init(FILE* in_fp, float in_scale_factor, int in_line_width)
   g_page_start_offset = 0; /* undefined */
   /* g_text_font_size_in_ems = 0; */ /* undefined */
 
-  g_page_h_scale_factor = g_page_v_scale_factor = in_scale_factor;
-  g_page_h_origin = g_page_v_origin = 0;
   g_page_line_width = in_line_width;
 
   /* ***

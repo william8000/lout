@@ -585,6 +585,32 @@ static void PDF_CoordScale(float hfactor, float vfactor)
 
 /*****************************************************************************/
 /*                                                                           */
+/*  void PDF_CoordHMirror(void)                                              */
+/*                                                                           */
+/*  Reflect coordinate system about y axis.                                  */
+/*                                                                           */
+/*****************************************************************************/
+
+static void PDF_CoordHMirror(void)
+{ PDF_CoordScale(-1.0, 1.0);
+}
+
+
+/*****************************************************************************/
+/*                                                                           */
+/*  void PDF_CoordVMirror(void)                                              */
+/*                                                                           */
+/*  Reflect coordinate system about x axis.                                  */
+/*                                                                           */
+/*****************************************************************************/
+
+static void PDF_CoordVMirror(void)
+{ PDF_CoordScale(1.0, -1.0);
+}
+
+
+/*****************************************************************************/
+/*                                                                           */
 /*  PDF_SaveGraphicState(x)                                                  */
 /*                                                                           */
 /*  Save current coord system on stack for later restoration.                */
@@ -887,7 +913,7 @@ static struct back_end_rec pdf_back = {
   STR_PDF,				/* string name of the back end       */
   TRUE,					/* TRUE if @Scale is available       */
   TRUE,					/* TRUE if @Rotate is available      */
-  FALSE,				/* TRUE if @VMirror, @HMirror avail. */
+  TRUE,					/* TRUE if @VMirror, @HMirror avail. */
   TRUE,					/* TRUE if @Graphic is available     */
   TRUE,					/* TRUE if @IncludeGraphic is avail. */
   FALSE,				/* TRUE if @PlainGraphic is avail.   */
@@ -908,8 +934,8 @@ static struct back_end_rec pdf_back = {
   PDF_CoordTranslate,
   PDF_CoordRotate,
   PDF_CoordScale,
-  NULL,
-  NULL,
+  PDF_CoordHMirror,
+  PDF_CoordVMirror,
   PDF_SaveGraphicState,
   PDF_RestoreGraphicState,
   PDF_PrintGraphicObject,
