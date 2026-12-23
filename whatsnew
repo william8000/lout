@@ -757,4 +757,13 @@ Changes and new features introduced in Version 3.43.7 [Dec 2026]
    Copy only the selected branch of @Case when expanding a symbol, instead
      of every branch.  The User's Guide builds about 30% faster.
 
+Changes and new features introduced in Version 3.43.8 [Dec 2026]
+
+   Support @HMirror and @VMirror in the PDF backend.  Previously their
+     right parameter was left out of the PDF without a warning.
+     Reported by Jens Kaiser with a suggested fix (issue #8).
+   Fix the position of links made with @Graphic in the PDF backend when
+     they are inside or after a scaled object or inside a rotated object.
+   Make @HClip and @VClip clip in the PDF backend.
+
    William Bader
