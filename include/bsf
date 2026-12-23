@@ -889,8 +889,15 @@ def @BasicSetup
 	named shift { 0.0 }
 	right x
     {
-       { "newpath 0 0 moveto xsize 0 lineto xsize ysize lineto 0 ysize lineto"
-	 "closepath clip gsave" // "grestore" } @Graphic
+       { @BackEnd @Case {
+	   PostScript @Yield {
+	     "newpath 0 0 moveto xsize 0 lineto xsize ysize lineto 0 ysize lineto"
+	     "closepath clip gsave" // "grestore"
+	   }
+	   PDF @Yield { "0 0 __xsize __ysize re W n q" // "Q" }
+	   PlainText @Yield ""
+	 }
+       } @Graphic
 	 {
 	   |{{shift}"rt"} @ZeroWidth {{shift}"w"} @HShift x |
 	 }
@@ -900,8 +907,15 @@ def @BasicSetup
 	named shift { 0.0 }
 	right x
     {
-       { "newpath 0 0 moveto xsize 0 lineto xsize ysize lineto 0 ysize lineto"
-	 "closepath clip gsave" // "grestore" } @Graphic
+       { @BackEnd @Case {
+	   PostScript @Yield {
+	     "newpath 0 0 moveto xsize 0 lineto xsize ysize lineto 0 ysize lineto"
+	     "closepath clip gsave" // "grestore"
+	   }
+	   PDF @Yield { "0 0 __xsize __ysize re W n q" // "Q" }
+	   PlainText @Yield ""
+	 }
+       } @Graphic
 	 {
 	   /{{shift}"rt"} @ZeroHeight {{shift}"w"} @VShift x /
 	 }
